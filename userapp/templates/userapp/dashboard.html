@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex flex-col lg:flex-row gap-12">
+    <!-- Sidebar -->
+    <div class="lg:w-64 flex-shrink-0 space-y-12">
+        <!-- Main Navigation -->
+        <div class="space-y-1">
+            <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-600 mb-4 ml-4">Library</h3>
+            <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {% if view_type == 'active' and not current_folder %}bg-white text-black font-bold shadow-xl shadow-white/5{% else %}text-zinc-500 hover:bg-zinc-900/50 hover:text-zinc-300{% endif %}">
+                <i class="fas fa-layer-group text-xs"></i>
+                <span class="text-sm">All Notes</span>
+            </a>
+            <a href="?view=favorites" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {% if view_type == 'favorites' %}bg-white text-black font-bold shadow-xl shadow-white/5{% else %}text-zinc-500 hover:bg-zinc-900/50 hover:text-zinc-300{% endif %}">
+                <i class="fas fa-star text-xs"></i>
+                <span class="text-sm">Favorites</span>
+            </a>
+            <a href="?view=archive" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {% if view_type == 'archive' %}bg-white text-black font-bold shadow-xl shadow-white/5{% else %}text-zinc-500 hover:bg-zinc-900/50 hover:text-zinc-300{% endif %}">
+                <i class="fas fa-archive text-xs"></i>
+                <span class="text-sm">Archive</span>
+            </a>
+            <a href="?view=trash" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {% if view_type == 'trash' %}bg-white text-black font-bold shadow-xl shadow-white/5{% else %}text-zinc-500 hover:bg-zinc-900/50 hover:text-zinc-300{% endif %}">
+                <i class="fas fa-trash-alt text-xs"></i>
+                <span class="text-sm">Trash</span>
+            </a>
+        </div>
+
+        <!-- Productivity Hub -->
+        <div class="space-y-1">
+            <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-600 mb-4 ml-4">Productivity Hub</h3>
+            <a href="{% url 'sticky_wall' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-zinc-500 hover:bg-zinc-900/50 hover:text-zinc-300 transition-all">
+                <i class="fas fa-note-sticky text-xs"></i>
+                <span class="text-sm">Sticky Wall</span>
+            </a>
+            <a href="{% url 'whiteboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-zinc-500 hover:bg-zinc-900/50 hover:text-zinc-300 transition-all">
+                <i class="fas fa-palette text-xs"></i>
+                <span class="text-sm">Whiteboard</span>
+            </a>
+            <a href="{% url 'journal' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-zinc-500 hover:bg-zinc-900/50 hover:text-zinc-300 transition-all">
+                <i class="fas fa-book-journal-whills text-xs"></i>
+                <span class="text-sm">Daily Journal</span>
+            </a>
+            <a href="{% url 'study_mode' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-zinc-500 hover:bg-zinc-900/50 hover:text-zinc-300 transition-all">
+                <i class="fas fa-graduation-cap text-xs"></i>
+                <span class="text-sm">Study Mode</span>
+            </a>
+        </div>
+
+        <!-- Folders -->
+        <div class="space-y-6">
+            <div class="flex items-center justify-between group px-4">
+                <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-600">My Folders</h3>
+                <button onclick="document.getElementById('new-folder-modal').classList.toggle('hidden')" class="text-zinc-600 hover:text-white transition">
+                    <i class="fas fa-plus-circle text-xs"></i>
+                </button>
+            </div>
+            <div class="space-y-1">
+                {% for folder in folders %}
+                    <div class="flex items-center group/folder">
+                        <a href="?folder={{ folder.id }}" class="flex-grow flex items-center justify-between px-4 py-3 rounded-xl transition-all {% if current_folder.id == folder.id %}bg-zinc-900 text-white font-bold border border-zinc-800 shadow-xl{% else %}text-zinc-500 hover:bg-zinc-900/30 hover:text-zinc-300{% endif %}">
+                            <span class="text-sm truncate">{{ folder.name }}</span>
+                            <span class="text-[10px] font-bold">{{ folder.note_count }}</span>
+                        </a>
+                        <a href="{% url 'delete_folder' folder.pk %}" class="w-0 overflow-hidden group-hover/folder:w-8 group-hover/folder:ml-2 text-zinc-800 hover:text-red-500 transition-all text-xs" onclick="return confirm('Delete folder?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recently Opened -->
+        {% if recent_notes %}
+            <div class="space-y-6">
+                <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-600 px-4">Recently Opened</h3>
+                <div class="space-y-4 px-4">
+                    {% for note in recent_notes %}
+                        <a href="{% url 'view_note' note.pk %}" class="block group">
+                            <p class="text-xs font-bold text-zinc-400 group-hover:text-white transition truncate">{{ note.title }}</p>
+                            <p class="text-[10px] text-zinc-700 uppercase tracking-tighter">{{ note.last_opened|timesince }} ago</p>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="premium-card p-6 rounded-3xl border-zinc-900 bg-zinc-950/30">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-600 mb-4">Quick Tip</p>
+            <p class="text-xs text-zinc-500 leading-relaxed italic font-light">"Archive notes you don't need active but want to keep forever."</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-grow">
+        <div class="flex flex-col md:flex-row justify-between items-end gap-4 mb-12">
+            <div>
+                <h1 class="text-5xl font-bold tracking-tight mb-2">
+                    {{ dashboard_title }}
+                </h1>
+                <p class="text-zinc-500 font-light">Reflecting your thoughts in minimalist style.</p>
+            </div>
+            <div class="flex items-center gap-4">
+                {% if view_type == 'trash' %}
+                    <a href="{% url 'empty_trash' %}" class="text-xs font-bold text-red-500 hover:text-red-400 transition uppercase tracking-widest" onclick="return confirm('Empty trash permanently?')">Empty Trash</a>
+                {% endif %}
+                <a href="{% url 'create_note' %}" class="btn-black px-8 py-3.5 rounded-full font-semibold flex items-center gap-3 shadow-xl shadow-white/5">
+                    <i class="fas fa-plus text-xs"></i> New Entry
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {% for note in notes %}
+                <div class="premium-card p-8 rounded-3xl relative flex flex-col min-h-[300px] group/card">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex gap-2">
+                            {% if note.is_pinned %}
+                                <span class="text-[10px] uppercase tracking-widest font-bold text-white bg-zinc-900 px-3 py-1 rounded-full border border-zinc-800">
+                                    <i class="fas fa-thumbtack mr-1 text-white"></i> Pinned
+                                </span>
+                            {% endif %}
+                            
+                            {% if note.status == 'approved' %}
+                                <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-500 bg-emerald-950/20 px-3 py-1 rounded-full border border-emerald-900/30">
+                                    <i class="fas fa-check-circle mr-1"></i> Approved
+                                </span>
+                            {% elif note.status == 'pending' %}
+                                <span class="text-[10px] uppercase tracking-widest font-bold text-amber-500 bg-amber-950/20 px-3 py-1 rounded-full border border-amber-900/30">
+                                    <i class="fas fa-clock mr-1"></i> Pending
+                                </span>
+                            {% elif note.status == 'rejected' %}
+                                <span class="text-[10px] uppercase tracking-widest font-bold text-red-500 bg-red-950/20 px-3 py-1 rounded-full border border-red-900/30">
+                                    <i class="fas fa-times-circle mr-1"></i> Rejected
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <a href="{% url 'favorite_note' note.pk %}" class="w-8 h-8 flex items-center justify-center rounded-full transition-all {% if note.is_favorite %}text-amber-500 bg-amber-950/20{% else %}text-zinc-800 hover:text-white hover:bg-zinc-900{% endif %}">
+                            <i class="{% if note.is_favorite %}fas{% else %}far{% endif %} fa-star text-xs"></i>
+                        </a>
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold mb-4 tracking-tight leading-tight group-hover/card:text-white transition-colors">{{ note.title }}</h3>
+                    
+                    <div class="text-zinc-500 font-light leading-relaxed flex-grow">
+                        {% if note.passcode %}
+                            <div class="flex items-center gap-3 py-4 text-zinc-800">
+                                <i class="fas fa-lock text-xl"></i>
+                                <span class="text-sm italic">Securely locked entry</span>
+                            </div>
+                        {% else %}
+                            {{ note.description|striptags|truncatewords:25 }}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mt-8 pt-6 border-t border-zinc-900 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            {% if note.folder %}
+                                <span class="text-[10px] font-black text-white uppercase tracking-widest border border-zinc-800 px-2 py-0.5 rounded-md">{{ note.folder.name }}</span>
+                            {% endif %}
+                            <span class="text-[10px] font-medium text-zinc-600 uppercase tracking-tighter">{{ note.created_at|date:"M d, Y" }}</span>
+                        </div>
+                        
+                        <div class="flex items-center gap-1">
+                            {% if note.file %}
+                                <i class="fas fa-paperclip text-[10px] text-zinc-600 mr-2"></i>
+                            {% endif %}
+                            <a href="{% url 'view_note' note.pk %}" class="p-2 text-zinc-700 hover:text-white transition-colors" title="View">
+                                <i class="fas fa-arrow-right-long"></i>
+                            </a>
+                            <div class="relative group">
+                                <button class="p-2 text-zinc-700 hover:text-white transition-colors">
+                                    <i class="fas fa-ellipsis-h"></i>
+                                </button>
+                                <div class="absolute right-0 bottom-full mb-2 w-48 bg-black border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden opacity-0 invisible group-focus-within:opacity-100 group-focus-within:visible transition-all z-10">
+                                    {% if view_type == 'trash' %}
+                                        <a href="{% url 'restore_note' note.pk %}" class="block px-6 py-3 text-sm hover:bg-zinc-900 transition">Restore</a>
+                                        <a href="{% url 'delete_note' note.pk %}" class="block px-6 py-3 text-sm text-red-500 hover:bg-red-950 transition border-t border-zinc-900" onclick="return confirm('Delete permanently?')">Delete Forever</a>
+                                    {% else %}
+                                        <a href="{% url 'edit_note' note.pk %}" class="block px-6 py-3 text-sm hover:bg-zinc-900 transition">Edit</a>
+                                        <a href="{% url 'favorite_note' note.pk %}" class="block px-6 py-3 text-sm hover:bg-zinc-900 transition border-t border-zinc-900">
+                                            {% if note.is_favorite %}Remove Favorite{% else %}Add to Favorites{% endif %}
+                                        </a>
+                                        <a href="{% url 'archive_note' note.pk %}" class="block px-6 py-3 text-sm hover:bg-zinc-900 transition border-t border-zinc-900">
+                                            {% if note.is_archived %}Unarchive{% else %}Archive{% endif %}
+                                        </a>
+                                        <a href="{% url 'duplicate_note' note.pk %}" class="block px-6 py-3 text-sm hover:bg-zinc-900 transition border-t border-zinc-900">Duplicate</a>
+                                        <a href="{% url 'trash_note' note.pk %}" class="block px-6 py-3 text-sm text-red-500 hover:bg-red-950 transition border-t border-zinc-900">Move to Trash</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-span-full py-32 text-center">
+                    <div class="w-20 h-20 bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-feather-pointed text-2xl text-zinc-800"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Blank Canvas</h3>
+                    <p class="text-zinc-600 font-light mb-10">Your next big idea starts here.</p>
+                    <a href="{% url 'create_note' %}" class="btn-black px-10 py-4 rounded-full font-bold">Create first note</a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- New Folder Modal -->
+<div id="new-folder-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+    <div class="premium-card p-10 rounded-[3rem] max-w-sm w-full">
+        <div class="flex justify-between items-center mb-8">
+            <h3 class="text-xl font-bold text-white">New Folder</h3>
+            <button onclick="document.getElementById('new-folder-modal').classList.add('hidden')" class="text-zinc-500 hover:text-white">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form action="{% url 'create_folder' %}" method="post" class="space-y-6">
+            {% csrf_token %}
+            <div class="space-y-2">
+                <label class="text-[10px] font-bold uppercase tracking-widest text-zinc-600 ml-1">Folder Name</label>
+                <input type="text" name="name" class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-6 py-4 text-white focus:border-white outline-none transition" placeholder="Work, Ideas, etc." required autofocus>
+            </div>
+            <button type="submit" class="w-full btn-black py-4 rounded-2xl font-bold">Create Folder</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

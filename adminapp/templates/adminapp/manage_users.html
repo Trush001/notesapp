@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-12">
+    <a href="{% url 'admin_dashboard' %}" class="text-zinc-500 hover:text-white transition text-xs font-bold uppercase tracking-widest flex items-center gap-2 mb-8">
+        <i class="fas fa-arrow-left text-[10px]"></i> Dashboard
+    </a>
+    <h1 class="text-5xl font-bold tracking-tighter text-white">User Registry</h1>
+    <p class="text-zinc-500 mt-2">Manage user accounts, permissions, and access status.</p>
+</div>
+
+<div class="space-y-4">
+    {% for u in users %}
+        <div class="flex flex-col p-8 rounded-[2.5rem] premium-card {% if not u.is_active %}border-red-900/50 bg-red-950/5{% endif %} transition-all group">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-6">
+                    <div class="w-16 h-16 bg-zinc-900 rounded-[1.25rem] flex items-center justify-center font-bold text-2xl text-white group-hover:bg-white group-hover:text-black transition-all">
+                        {{ u.username|first|upper }}
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <h3 class="text-xl font-bold tracking-tight text-white">{{ u.username }}</h3>
+                            {% if not u.is_active %}
+                                <span class="text-[8px] bg-red-500 text-white px-2 py-0.5 rounded-full uppercase font-bold tracking-widest">Blocked</span>
+                            {% endif %}
+                            {% if u.is_superuser %}
+                                <span class="text-[8px] bg-white text-black px-2 py-0.5 rounded-full uppercase font-bold tracking-widest">Admin</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-sm text-zinc-500">{{ u.email }}</p>
+                        <p class="text-[10px] text-zinc-600 font-bold uppercase mt-1">Joined {{ u.date_joined|date:"F d, Y" }}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-6">
+                    <div class="text-right hidden md:block">
+                        <p class="text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-1">Status</p>
+                        {% if u.is_verified %}
+                            <span class="text-[10px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-1 justify-end">
+                                <i class="fas fa-check-circle text-[8px]"></i> Verified
+                            </span>
+                        {% else %}
+                            <span class="text-[10px] font-bold text-zinc-700 uppercase tracking-widest flex items-center gap-1 justify-end">
+                                <i class="fas fa-clock text-[8px]"></i> Unverified
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-6 pt-6 border-t border-zinc-900/50">
+                <a href="{% url 'toggle_user' u.pk %}" class="text-xs font-bold uppercase tracking-widest {% if u.is_active %}text-zinc-400 hover:text-red-500{% else %}text-emerald-500 hover:text-emerald-400{% endif %} transition flex items-center gap-2">
+                    <i class="fas {% if u.is_active %}fa-ban{% else %}fa-check{% endif %} text-[10px]"></i>
+                    {% if u.is_active %}Block User{% else %}Unblock User{% endif %}
+                </a>
+                <a href="{% url 'edit_user' u.pk %}" class="text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition flex items-center gap-2">
+                    <i class="fas fa-edit text-[10px]"></i> Edit
+                </a>
+                {% if not u.is_superuser %}
+                    <a href="{% url 'delete_user' u.pk %}" class="text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-red-500 transition ml-auto flex items-center gap-2" onclick="return confirm('Permanently delete user {{ u.username }}?')">
+                        <i class="fas fa-trash-alt text-[10px]"></i> Delete
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    {% empty %}
+        <div class="premium-card p-20 rounded-[2.5rem] text-center">
+            <i class="fas fa-users text-zinc-800 text-4xl mb-6"></i>
+            <p class="text-zinc-500">No users found in the system.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

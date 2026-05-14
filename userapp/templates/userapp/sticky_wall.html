@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Sticky Wall | NotesApp{% endblock %}
+
+{% block content %}
+<div class="mb-12">
+    <h1 class="text-5xl font-bold tracking-tight mb-2">Sticky Wall</h1>
+    <p class="text-zinc-500 font-light">Your visual space for quick thoughts and reminders.</p>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="sticky-grid">
+    {% for note in notes %}
+        <a href="{% url 'view_note' pk=note.pk %}" class="premium-card p-6 rounded-2xl min-h-[200px] flex flex-col justify-between hover:rotate-1 transition-transform cursor-pointer group bg-zinc-950/50">
+            <div>
+                <div class="flex justify-between items-start mb-4">
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                    <i class="fas fa-thumbtack text-[10px] text-zinc-800"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2 leading-tight group-hover:text-white transition-colors">{{ note.title }}</h3>
+                <p class="text-sm text-zinc-500 font-light leading-relaxed line-clamp-4">
+                    {{ note.description|striptags|truncatewords:30 }}
+                </p>
+            </div>
+            <div class="mt-6 flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <span class="text-[10px] text-zinc-700 uppercase font-black tracking-widest">{{ note.created_at|date:"M d" }}</span>
+                <i class="fas fa-arrow-right text-[10px] text-zinc-700"></i>
+            </div>
+        </a>
+    {% empty %}
+        <div class="col-span-full py-32 text-center">
+            <div class="w-20 h-20 bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-6 border border-zinc-800">
+                <i class="fas fa-note-sticky text-2xl text-zinc-800"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-2">Wall is Empty</h3>
+            <p class="text-zinc-600 font-light mb-10">Mark notes as "Sticky" to see them here.</p>
+            <a href="{% url 'create_note' %}" class="btn-black px-10 py-4 rounded-full font-bold">Add first sticky</a>
+        </div>
+    {% endfor %}
+</div>
+
+<style>
+    #sticky-grid > div:nth-child(even) { transform: rotate(-1deg); }
+    #sticky-grid > div:hover { transform: rotate(0deg) scale(1.02) !important; z-index: 10; }
+</style>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-12">
+    <a href="{% url 'admin_dashboard' %}" class="text-zinc-500 hover:text-white transition text-xs font-bold uppercase tracking-widest flex items-center gap-2 mb-8">
+        <i class="fas fa-arrow-left text-[10px]"></i> Dashboard
+    </a>
+    <h1 class="text-5xl font-bold tracking-tighter text-white">Review Queue</h1>
+    <p class="text-zinc-500 mt-2">Approve or reject note submissions from users.</p>
+</div>
+
+<div class="space-y-12">
+    <!-- Pending Notes -->
+    <section>
+        <div class="flex items-center gap-4 mb-8">
+            <h2 class="text-2xl font-bold tracking-tight text-white">Pending Approval</h2>
+            <span class="bg-amber-500 text-black text-[10px] font-bold px-2 py-0.5 rounded-full">{{ pending_notes|length }}</span>
+        </div>
+        
+        <div class="grid grid-cols-1 gap-6">
+            {% for note in pending_notes %}
+                <div class="premium-card p-8 rounded-[2.5rem] border-amber-900/30 bg-amber-950/5">
+                    <div class="flex flex-col md:flex-row justify-between gap-6">
+                        <div class="flex-grow">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">{{ note.created_at|date:"M d, Y H:i" }}</span>
+                                <span class="text-[10px] font-bold text-amber-500 uppercase tracking-widest">Pending</span>
+                            </div>
+                            <h3 class="text-xl font-bold tracking-tight text-white mb-2">{{ note.title }}</h3>
+                            <p class="text-zinc-400 text-sm mb-4 line-clamp-2">{{ note.description }}</p>
+                            
+                            <div class="flex items-center gap-4">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 bg-zinc-900 rounded-lg flex items-center justify-center text-[10px] font-bold text-white">
+                                        {{ note.user.username|first|upper }}
+                                    </div>
+                                    <span class="text-xs text-zinc-500">By <span class="text-white font-bold">{{ note.user.username }}</span></span>
+                                </div>
+                                {% if note.category %}
+                                    <span class="text-[10px] bg-zinc-900 text-zinc-400 px-2 py-1 rounded-md font-bold uppercase tracking-wider">{{ note.category.name }}</span>
+                                {% endif %}
+                                {% if note.file %}
+                                    <span class="text-[10px] text-zinc-500 flex items-center gap-1">
+                                        <i class="fas fa-paperclip text-[8px]"></i> Attachment
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-row md:flex-col gap-3 justify-end">
+                            <a href="{% url 'approve_note' note.pk %}" class="btn-black px-8 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 bg-white text-black hover:bg-emerald-500 hover:text-white transition-all">
+                                <i class="fas fa-check"></i> Approve
+                            </a>
+                            <a href="{% url 'reject_note' note.pk %}" class="px-8 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 border border-zinc-800 text-zinc-500 hover:border-red-500 hover:text-red-500 transition-all">
+                                <i class="fas fa-times"></i> Reject
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="premium-card p-16 rounded-[2.5rem] text-center border-zinc-900">
+                    <div class="w-16 h-16 bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-inbox text-zinc-700 text-xl"></i>
+                    </div>
+                    <p class="text-zinc-500 font-medium">Queue is empty. No notes awaiting approval.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Recently Actioned -->
+    <section class="pt-12 border-t border-zinc-900">
+        <h2 class="text-2xl font-bold tracking-tight text-white mb-8">Recent Decisions</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for note in approved_notes|slice:":4" %}
+                <div class="premium-card p-6 rounded-[2rem] border-emerald-900/20 bg-emerald-950/5 opacity-70">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[8px] font-bold text-emerald-500 uppercase tracking-widest flex items-center gap-1">
+                            <i class="fas fa-check-circle"></i> Approved
+                        </span>
+                        <span class="text-[8px] text-zinc-600">{{ note.updated_at|timesince }} ago</span>
+                    </div>
+                    <h4 class="font-bold text-white text-sm mb-1">{{ note.title }}</h4>
+                    <p class="text-[10px] text-zinc-500">By {{ note.user.username }}</p>
+                </div>
+            {% endfor %}
+            {% for note in rejected_notes|slice:":4" %}
+                <div class="premium-card p-6 rounded-[2rem] border-red-900/20 bg-red-950/5 opacity-70">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[8px] font-bold text-red-500 uppercase tracking-widest flex items-center gap-1">
+                            <i class="fas fa-times-circle"></i> Rejected
+                        </span>
+                        <span class="text-[8px] text-zinc-600">{{ note.updated_at|timesince }} ago</span>
+                    </div>
+                    <h4 class="font-bold text-white text-sm mb-1">{{ note.title }}</h4>
+                    <p class="text-[10px] text-zinc-500">By {{ note.user.username }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

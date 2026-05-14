@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Whiteboard | NotesApp{% endblock %}
+
+{% block content %}
+<div class="fixed inset-0 top-20 z-10 bg-black flex flex-col">
+    <!-- Toolbar -->
+    <div class="bg-zinc-950 border-b border-zinc-900 p-4 flex items-center justify-between">
+        <div class="flex items-center gap-6">
+            <h2 class="text-white font-bold tracking-tight">Creative Canvas</h2>
+            <div class="h-6 w-px bg-zinc-900"></div>
+            <div class="flex items-center gap-2">
+                <button onclick="setMode('brush')" id="brush-btn" class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center transition"><i class="fas fa-pencil-alt"></i></button>
+                <button onclick="setMode('eraser')" id="eraser-btn" class="w-10 h-10 rounded-xl text-zinc-500 hover:text-white flex items-center justify-center transition"><i class="fas fa-eraser"></i></button>
+            </div>
+            <div class="h-6 w-px bg-zinc-900"></div>
+            <div class="flex items-center gap-3">
+                <button onclick="setColor('#ffffff')" class="w-6 h-6 rounded-full bg-white border-2 border-zinc-800"></button>
+                <button onclick="setColor('#3b82f6')" class="w-6 h-6 rounded-full bg-blue-500"></button>
+                <button onclick="setColor('#ef4444')" class="w-6 h-6 rounded-full bg-red-500"></button>
+                <button onclick="setColor('#10b981')" class="w-6 h-6 rounded-full bg-emerald-500"></button>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="clearCanvas()" class="px-4 py-2 text-xs font-bold text-zinc-600 hover:text-white transition uppercase tracking-widest">Clear All</button>
+            <button onclick="downloadCanvas()" class="btn-black px-6 py-2.5 rounded-full text-xs font-bold">Export Drawing</button>
+        </div>
+    </div>
+
+    <!-- Canvas -->
+    <div class="flex-grow relative cursor-crosshair overflow-hidden">
+        <canvas id="whiteboard" class="w-full h-full"></canvas>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('whiteboard');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let mode = 'brush';
+    let color = '#ffffff';
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight - 80;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function setMode(newMode) {
+        mode = newMode;
+        document.getElementById('brush-btn').className = mode === 'brush' ? 'w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center' : 'w-10 h-10 rounded-xl text-zinc-500 hover:text-white flex items-center justify-center';
+        document.getElementById('eraser-btn').className = mode === 'eraser' ? 'w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center' : 'w-10 h-10 rounded-xl text-zinc-500 hover:text-white flex items-center justify-center';
+    }
+
+    function setColor(newColor) {
+        color = newColor;
+        setMode('brush');
+    }
+
+    function clearCanvas() {
+        if(confirm('Clear the entire board?')) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+
+    function startDrawing(e) {
+        drawing = true;
+        draw(e);
+    }
+
+    function stopDrawing() {
+        drawing = false;
+        ctx.beginPath();
+    }
+
+    function draw(e) {
+        if (!drawing) return;
+        
+        ctx.lineWidth = mode === 'eraser' ? 40 : 3;
+        ctx.strokeStyle = mode === 'eraser' ? '#000000' : color;
+
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX || e.touches[0].clientX;
+        const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+    }
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDrawing(e); });
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); });
+    canvas.addEventListener('touchend', stopDrawing);
+
+    function downloadCanvas() {
+        const link = document.createElement('a');
+        link.download = 'whiteboard-drawing.png';
+        link.href = canvas.toDataURL();
+        link.click();
+    }
+</script>
+{% endblock %}

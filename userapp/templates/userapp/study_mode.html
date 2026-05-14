@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Study Mode | NotesApp{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto py-12">
+    <div class="text-center mb-16">
+        <h1 class="text-5xl font-bold tracking-tight mb-4">Study Session</h1>
+        <p class="text-zinc-500 font-light">Active recall: Test your knowledge with flashcards.</p>
+    </div>
+
+    <div id="flashcard-container" class="relative min-h-[500px]">
+        {% for note in notes %}
+            <div class="flashcard hidden absolute inset-0 perspective-1000 group" data-index="{{ forloop.counter0 }}">
+                <div class="relative w-full h-full transition-transform duration-700 preserve-3d cursor-pointer card-inner">
+                    <!-- Front -->
+                    <div class="absolute inset-0 backface-hidden flex flex-col items-center justify-center p-12 premium-card rounded-[3rem] border-zinc-800 bg-zinc-950">
+                        <span class="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-600 mb-8">Question</span>
+                        <h2 class="text-3xl font-bold text-center leading-tight text-white">{{ note.title }}</h2>
+                        <div class="mt-12 text-zinc-700 text-xs font-bold uppercase tracking-widest">Click to reveal answer</div>
+                    </div>
+                    <!-- Back -->
+                    <div class="absolute inset-0 backface-hidden rotate-y-180 flex flex-col items-center justify-center p-12 premium-card rounded-[3rem] border-white bg-white text-black shadow-[0_0_100px_rgba(255,255,255,0.1)]">
+                        <span class="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-8">Answer</span>
+                        <div class="text-xl font-medium text-center leading-relaxed max-h-[300px] overflow-y-auto w-full">
+                            {{ note.description|safe }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="py-32 text-center">
+                <h3 class="text-2xl font-bold mb-4">No Material</h3>
+                <p class="text-zinc-600">Create some notes to start studying.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if notes %}
+        <div class="mt-16 flex items-center justify-center gap-12">
+            <button onclick="prevCard()" class="w-16 h-16 rounded-full border border-zinc-900 flex items-center justify-center text-zinc-700 hover:text-white hover:border-white transition-all"><i class="fas fa-chevron-left"></i></button>
+            <div id="card-progress" class="text-sm font-black text-zinc-600 tracking-widest uppercase">Card 1 / {{ notes.count }}</div>
+            <button onclick="nextCard()" class="w-16 h-16 rounded-full border border-zinc-900 flex items-center justify-center text-zinc-700 hover:text-white hover:border-white transition-all"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .perspective-1000 { perspective: 1000px; }
+    .preserve-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .flashcard.active { display: block; }
+    .card-inner.flipped { transform: rotateY(180deg); }
+</style>
+
+<script>
+    let currentIndex = 0;
+    const cards = document.querySelectorAll('.flashcard');
+    const progress = document.getElementById('card-progress');
+
+    function showCard(index) {
+        cards.forEach(c => {
+            c.classList.remove('active');
+            c.querySelector('.card-inner').classList.remove('flipped');
+        });
+        cards[index].classList.add('active');
+        progress.textContent = `Card ${index + 1} / ${cards.length}`;
+    }
+
+    if (cards.length > 0) {
+        showCard(0);
+        document.querySelectorAll('.card-inner').forEach(inner => {
+            inner.onclick = () => inner.classList.toggle('flipped');
+        });
+    }
+
+    function nextCard() {
+        currentIndex = (currentIndex + 1) % cards.length;
+        showCard(currentIndex);
+    }
+
+    function prevCard() {
+        currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+        showCard(currentIndex);
+    }
+</script>
+{% endblock %}

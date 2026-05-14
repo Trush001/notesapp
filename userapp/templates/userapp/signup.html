@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-md mx-auto py-10">
+    <div class="text-center mb-12">
+        <div class="w-16 h-16 bg-white rounded-3xl flex items-center justify-center text-black text-3xl font-bold mx-auto mb-6 shadow-2xl shadow-white/10">N</div>
+        <h2 class="text-4xl font-bold tracking-tight mb-3">Join NotesApp</h2>
+        <p class="text-zinc-500 font-light">Minimalism for your digital memory.</p>
+    </div>
+    
+    <div class="premium-card p-10 rounded-[2.5rem]">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            <div class="space-y-4">
+                {% for field in form %}
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold uppercase tracking-widest text-zinc-600 ml-1">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <p class="text-[10px] text-red-500 font-bold ml-1 uppercase">{{ field.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <button type="submit" class="w-full btn-black py-5 rounded-2xl font-bold text-lg mt-4">
+                Create Account
+            </button>
+        </form>
+    </div>
+    
+    <p class="mt-10 text-center text-sm text-zinc-500">
+        Already have an account? <a href="{% url 'login' %}" class="text-white font-bold hover:underline decoration-1 underline-offset-4 ml-1">Log in</a>
+    </p>
+</div>
+
+<style>
+    input {
+        width: 100%;
+        background-color: #0a0a0a;
+        border: 1px solid #222;
+        border-radius: 1.25rem;
+        padding: 1rem 1.5rem;
+        outline: none;
+        transition: all 0.2s ease;
+        color: white;
+    }
+    input:focus {
+        background-color: #000;
+        border-color: #fff;
+        box-shadow: 0 0 0 1px #fff;
+    }
+</style>
+{% endblock %}

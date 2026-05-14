@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-md mx-auto py-20">
+    <div class="text-center mb-12">
+        <h2 class="text-4xl font-bold tracking-tight mb-3">Edit User</h2>
+        <p class="text-zinc-500 font-light">Modify account details for {{ target_user.username }}</p>
+    </div>
+    
+    <div class="premium-card p-10 rounded-[2.5rem]">
+        <form method="post" class="space-y-8">
+            {% csrf_token %}
+            <div class="space-y-6">
+                <div class="space-y-2">
+                    <label class="text-xs font-bold uppercase tracking-widest text-zinc-600 ml-1">Username</label>
+                    <input type="text" name="username" value="{{ target_user.username }}" class="w-full bg-zinc-900 border-0 border-b-2 border-transparent focus:border-white focus:bg-black transition-all rounded-2xl px-6 py-4 outline-none text-white">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-xs font-bold uppercase tracking-widest text-zinc-600 ml-1">Email</label>
+                    <input type="email" name="email" value="{{ target_user.email }}" class="w-full bg-zinc-900 border-0 border-b-2 border-transparent focus:border-white focus:bg-black transition-all rounded-2xl px-6 py-4 outline-none text-white">
+                </div>
+            </div>
+            
+            <div class="flex gap-4">
+                <button type="submit" class="flex-1 btn-black py-5 rounded-2xl font-bold text-lg shadow-2xl shadow-white/5">
+                    Save
+                </button>
+                <a href="{% url 'admin_dashboard' %}" class="flex-1 bg-zinc-900 text-zinc-600 hover:bg-zinc-800 py-5 rounded-2xl font-bold text-lg text-center transition">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

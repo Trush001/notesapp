@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NotesApp{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        premium: {
+                            black: '#ffffff',
+                            white: '#000000',
+                            gray: '#111111',
+                            border: '#222222',
+                            accent: '#eeeeee',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .premium-card {
+            background: #000000;
+            border: 1px solid #222222;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .premium-card:hover {
+            border-color: #ffffff;
+            box-shadow: 0 10px 30px -10px rgba(255,255,255,0.05);
+            transform: translateY(-2px);
+        }
+        .btn-black {
+            background: #ffffff;
+            color: #000000;
+            transition: all 0.2s ease;
+        }
+        .btn-black:hover {
+            background: #eeeeee;
+            transform: scale(1.01);
+        }
+        .nav-link {
+            position: relative;
+            padding-bottom: 2px;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: 0;
+            left: 0;
+            background-color: #ffffff;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <nav class="sticky top-0 z-50 bg-black/80 backdrop-blur-md border-b border-premium-border px-8 py-5 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-black text-lg font-bold">N</div>
+            <span class="text-xl font-bold tracking-tight">NotesApp</span>
+        </div>
+        <div class="flex items-center space-x-10">
+            <a href="{% url 'home' %}" class="nav-link text-sm font-medium">Home</a>
+            <a href="{% url 'about' %}" class="nav-link text-sm font-medium">About</a>
+            <a href="{% url 'contact' %}" class="nav-link text-sm font-medium">Contact</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="nav-link text-sm font-medium">Dashboard</a>
+                {% if user.is_staff %}
+                    <a href="{% url 'admin_dashboard' %}" class="nav-link text-sm font-medium text-emerald-500">Admin</a>
+                {% endif %}
+                <form action="{% url 'logout' %}" method="post" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="text-sm font-medium text-gray-400 hover:text-white transition">Sign Out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="text-sm font-medium hover:text-white transition">Login</a>
+                <a href="{% url 'signup' %}" class="btn-black px-5 py-2.5 rounded-full text-sm font-medium">Get Started</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="flex-grow container mx-auto px-8 py-12">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-8 p-4 rounded-xl flex items-center gap-3 {% if message.tags == 'error' %}bg-red-950/20 text-red-400 border border-red-900/50{% else %}bg-zinc-900 text-white border border-zinc-800{% endif %}">
+                    <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% else %}fa-check-circle{% endif %}"></i>
+                    <span class="text-sm font-medium">{{ message }}</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-t border-premium-border py-10 px-8">
+        <div class="container mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <div class="w-6 h-6 bg-white rounded flex items-center justify-center text-black text-xs font-bold">N</div>
+                <span class="text-sm font-semibold tracking-tight">NotesApp</span>
+            </div>
+            <p class="text-gray-500 text-xs">
+                &copy; 2026. Minimalist. Secure. Personal.
+            </p>
+            <div class="flex gap-6 text-gray-500">
+                <a href="{% url 'home' %}" class="hover:text-white transition text-xs">Home</a>
+                <a href="{% url 'about' %}" class="hover:text-white transition text-xs">About</a>
+                <a href="{% url 'contact' %}" class="hover:text-white transition text-xs">Contact</a>
+                <a href="#" class="hover:text-white transition text-xs">Privacy</a>
+            </div>
+        </div>
+    </footer>
+<!-- Pomodoro Timer -->
+<div id="pomodoro-timer" class="fixed bottom-10 left-10 z-[60] group">
+    <div class="premium-card p-4 rounded-2xl flex items-center gap-4 border border-zinc-800 bg-black/80 backdrop-blur-md shadow-2xl transition-all duration-500 group-hover:scale-105">
+        <div class="relative w-12 h-12 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90">
+                <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2" fill="transparent" class="text-zinc-900"/>
+                <circle id="timer-progress" cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2" fill="transparent" stroke-dasharray="125.6" stroke-dashoffset="125.6" class="text-white transition-all duration-1000"/>
+            </svg>
+            <span id="timer-display" class="absolute text-[10px] font-black text-white">25:00</span>
+        </div>
+        <div class="flex flex-col gap-1">
+            <p class="text-[8px] font-black uppercase tracking-widest text-zinc-600">Focus Mode</p>
+            <div class="flex items-center gap-2">
+                <button id="timer-toggle" class="text-white hover:text-emerald-500 transition"><i class="fas fa-play text-[10px]"></i></button>
+                <button id="timer-reset" class="text-zinc-700 hover:text-white transition"><i class="fas fa-redo text-[10px]"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let timeLeft = 25 * 60;
+    let timerInterval = null;
+    const display = document.getElementById('timer-display');
+    const progress = document.getElementById('timer-progress');
+    const toggleBtn = document.getElementById('timer-toggle');
+    const resetBtn = document.getElementById('timer-reset');
+    const totalLength = 125.6;
+
+    function updateDisplay() {
+        const mins = Math.floor(timeLeft / 60);
+        const secs = timeLeft % 60;
+        display.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        const offset = totalLength - (timeLeft / (25 * 60)) * totalLength;
+        progress.style.strokeDashoffset = offset;
+    }
+
+    toggleBtn.onclick = () => {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            toggleBtn.innerHTML = '<i class="fas fa-play text-[10px]"></i>';
+        } else {
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play();
+                }
+            }, 1000);
+            toggleBtn.innerHTML = '<i class="fas fa-pause text-[10px]"></i>';
+        }
+    };
+
+    resetBtn.onclick = () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timeLeft = 25 * 60;
+        updateDisplay();
+        toggleBtn.innerHTML = '<i class="fas fa-play text-[10px]"></i>';
+    };
+</script>
+</body>
+</html>

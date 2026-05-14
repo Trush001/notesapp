@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us | NotesApp{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto py-20">
+    <div class="mb-20 text-center">
+        <h1 class="text-6xl font-bold tracking-tighter text-white mb-4">Get in Touch</h1>
+        <p class="text-xl text-zinc-500 font-light">We're here to help you capture your next big idea.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+        <!-- Contact Form -->
+        <div class="premium-card p-10 rounded-[2.5rem]">
+            <h3 class="text-2xl font-bold text-white mb-8 tracking-tight">Send a Message</h3>
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                <div class="space-y-2">
+                    <label class="text-xs font-bold uppercase tracking-widest text-zinc-600 ml-1">Full Name</label>
+                    <input type="text" name="name"
+                        class="w-full bg-zinc-900 border-0 border-b-2 border-transparent focus:border-white focus:bg-black transition-all rounded-2xl px-6 py-4 outline-none placeholder:text-zinc-800 text-white"
+                        placeholder="John Doe" required>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-xs font-bold uppercase tracking-widest text-zinc-600 ml-1">Email Address</label>
+                    <input type="email" name="email"
+                        class="w-full bg-zinc-900 border-0 border-b-2 border-transparent focus:border-white focus:bg-black transition-all rounded-2xl px-6 py-4 outline-none placeholder:text-zinc-800 text-white"
+                        placeholder="john@example.com" required>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-xs font-bold uppercase tracking-widest text-zinc-600 ml-1">Message</label>
+                    <textarea name="message" rows="4"
+                        class="w-full bg-zinc-900 border-0 border-b-2 border-transparent focus:border-white focus:bg-black transition-all rounded-2xl px-6 py-4 outline-none placeholder:text-zinc-800 text-white resize-none"
+                        placeholder="Tell us what's on your mind..." required></textarea>
+                </div>
+                <button type="submit"
+                    class="w-full btn-black py-5 rounded-2xl font-bold text-lg shadow-2xl shadow-white/5">
+                    Send Message
+                </button>
+            </form>
+        </div>
+
+        <!-- Contact Info & Map -->
+        <div class="space-y-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="premium-card p-8 rounded-3xl">
+                    <p class="text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-4">Location</p>
+                    <p class="text-white font-medium mb-1">NotesApp Headquarters</p>
+                    <p class="text-zinc-500 text-sm leading-relaxed">
+                        shaitan gali, bhootkhana chowk, univerity road, rajkot, gujarat
+                    </p>
+                </div>
+                <div class="premium-card p-8 rounded-3xl flex flex-col justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-4">Quick Chat</p>
+                        <p class="text-white font-medium mb-1">WhatsApp Support</p>
+                        <p class="text-zinc-500 text-sm">Available 24/7 for urgent help.</p>
+                    </div>
+                    <a href="https://wa.me/+919664667398" target="_blank"
+                        class="mt-6 flex items-center justify-center gap-3 bg-[#25D366] text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity">
+                        <i class="fab fa-whatsapp text-lg"></i> Chat on WhatsApp
+                    </a>
+                </div>
+            </div>
+
+            <!-- Map Embed (Google Maps) -->
+            <div class="premium-card rounded-[2.5rem] overflow-hidden h-[350px] border-zinc-900">
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14767.027412500709!2d70.74651076316236!3d22.287198541980285!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3959ca248c77c099%3A0xdf5ac10af64ac8ee!2sTOPS%20Technologies!5e0!3m2!1sen!2sin!4v1778567922052!5m2!1sen!2sin"
+                    width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating WhatsApp Button -->
+<a href="https://wa.me/+919664667398" target="_blank"
+    class="fixed bottom-10 right-10 w-16 h-16 bg-[#25D366] text-white rounded-full flex items-center justify-center text-3xl shadow-2xl hover:scale-110 transition-transform z-50">
+    <i class="fab fa-whatsapp"></i>
+</a>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-10">
+    <div class="flex justify-between items-center mb-16">
+        <div class="flex items-center gap-6">
+            <a href="{% url 'dashboard' %}" class="w-10 h-10 flex items-center justify-center rounded-full border border-zinc-900 text-zinc-700 hover:text-white hover:border-white transition">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    {% if note.category %}
+                        <span class="text-[10px] font-black text-white uppercase tracking-widest border border-zinc-800 px-2 py-0.5 rounded-md">{{ note.category.name }}</span>
+                    {% endif %}
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-700">{{ note.created_at|date:"M d, Y" }}</span>
+                </div>
+                <h1 class="text-5xl font-bold tracking-tight text-white">{{ note.title }}</h1>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-3">
+            <a href="{% url 'edit_note' note.pk %}" class="w-12 h-12 flex items-center justify-center rounded-2xl bg-zinc-900 text-zinc-400 hover:bg-white hover:text-black transition shadow-sm">
+                <i class="fas fa-edit"></i>
+            </a>
+            <div class="relative group">
+                <button class="w-12 h-12 flex items-center justify-center rounded-2xl bg-zinc-900 text-zinc-400 hover:bg-white hover:text-black transition shadow-sm">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <div class="absolute right-0 top-full mt-2 w-48 bg-black border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden opacity-0 invisible group-focus-within:opacity-100 group-focus-within:visible transition-all z-10">
+                    <a href="{% url 'duplicate_note' note.pk %}" class="block px-6 py-3 text-sm hover:bg-zinc-900 transition text-white">Duplicate</a>
+                    <a href="{% url 'delete_note' note.pk %}" class="block px-6 py-3 text-sm text-red-500 hover:bg-red-950 transition border-t border-zinc-900" onclick="return confirm('Delete this note?')">Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-black p-12 rounded-[3rem] border border-zinc-900 shadow-sm min-h-[500px]">
+        <div class="prose prose-invert prose-lg max-w-none text-zinc-300 font-light leading-relaxed">
+            {{ note.description|safe }}
+        </div>
+
+        {% if note.file %}
+            <div class="mt-20 pt-10 border-t border-zinc-900">
+                {% if note.file.name|lower|slice:"-4:" == ".jpg" or note.file.name|lower|slice:"-4:" == ".png" or note.file.name|lower|slice:"-5:" == ".jpeg" or note.file.name|lower|slice:"-4:" == ".gif" %}
+                    <div class="mb-10 rounded-3xl overflow-hidden border border-zinc-900">
+                        <img src="{{ note.file.url }}" alt="Preview" class="w-full h-auto max-h-[700px] object-contain bg-zinc-950">
+                    </div>
+                {% endif %}
+                
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 bg-zinc-900 rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-paperclip text-white text-xl"></i>
+                        </div>
+                    <div>
+                        <p class="text-sm font-bold tracking-tight text-white">{{ note.file.name|cut:"notes_files/" }}</p>
+                        <p class="text-xs text-zinc-600 uppercase tracking-widest font-bold">{{ note.file.size|filesizeformat }}</p>
+                    </div>
+                </div>
+                <a href="{{ note.file.url }}" download class="btn-black px-6 py-3 rounded-xl text-sm font-bold flex items-center gap-2">
+                    <i class="fas fa-download text-xs"></i> Download
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
